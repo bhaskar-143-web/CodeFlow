@@ -25,6 +25,16 @@ services:
     name: codeflow-bhaskar-web
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache, no-store, must-revalidate
+      - path: /*
+        name: Pragma
+        value: no-cache
+      - path: /*
+        name: Expires
+        value: "0"
     envVars:
       - key: VITE_API_BASE_URL
         value: https://codeflow-bhaskar-api.onrender.com
