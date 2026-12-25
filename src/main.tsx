@@ -183,6 +183,7 @@ function CodeFlowWorkspace({ user, onLogout }: { user: AuthUser; onLogout: () =>
   const [loading, setLoading] = useState(false);
   const [speed, setSpeed] = useState(1);
   const visualWalkthroughRef = useRef<HTMLDivElement>(null);
+  const pendingMobileScrollRef = useRef(false);
   const current = result?.events[Math.min(step, Math.max(0, (result?.events.length ?? 1) - 1))];
   const activeSourceLine = current?.line ? code.split('\n')[current.line - 1] : undefined;
   const currentLesson = lessons.find(lesson => lesson.id === selectedLessonId) ?? lessons[0];
@@ -237,6 +238,15 @@ function CodeFlowWorkspace({ user, onLogout }: { user: AuthUser; onLogout: () =>
     }
   }, [selectedLessonId, code, programInput]);
 
+  useEffect(() => {
+    if (!pendingMobileScrollRef.current || !result) return;
+    pendingMobileScrollRef.current = false;
+    const timer = window.setTimeout(() => {
+      visualWalkthroughRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [result]);
+
   const scene = useMemo(() => {
     if (!current) return { eyebrow: 'LINE BREAKDOWN', title: 'See how each line thinks.', detail: 'Run code to watch values plug in and evaluate step by step.' };
     if (current.type === 'setup') return { eyebrow: 'CREATING VALUE', title: 'Set a starting value', detail: '' };
@@ -278,7 +288,10 @@ function CodeFlowWorkspace({ user, onLogout }: { user: AuthUser; onLogout: () =>
     setLoading(true);
     setPlaying(false);
     setError('');
-    if (window.matchMedia('(min-width: 701px)').matches) {
+    const isMobile = window.matchMedia('(max-width: 700px)').matches;
+    if (isMobile) {
+      pendingMobileScrollRef.current = true;
+    } else {
       visualWalkthroughRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     try {
@@ -297,6 +310,7 @@ function CodeFlowWorkspace({ user, onLogout }: { user: AuthUser; onLogout: () =>
       if (trace.error) setError(trace.error);
       setPlaying(trace.events.length > 0);
     } catch (cause) {
+      pendingMobileScrollRef.current = false;
       setResult(null);
       setError(cause instanceof Error && cause.message.includes('Failed to fetch')
         ? 'Cannot reach the Python tracer. Start the backend in a second terminal, then try again.'
