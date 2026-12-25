@@ -607,21 +607,10 @@ footer{font-size:10px;letter-spacing:.05em}
 @media(max-width:700px){.topbar{height:auto;min-height:70px;flex-wrap:wrap;padding:9px 0;row-gap:8px}.brand{order:1;font-size:18px}.topbar-actions{order:2;margin-left:auto}.language-picker{order:3;flex-basis:100%;justify-content:flex-start;padding:0 2px}.language-picker select{max-width:210px}}
 @media(max-width:420px){.brand{gap:7px}.brand .tag{display:none}.language-picker select{height:36px;font-size:14px}}
 
-/* Keep the workspace header visible while the walkthrough is in use. */
+/* Keep the header in the normal page flow. */
 .topbar{
-  position:sticky;
-  top:0;
-  z-index:30;
+  position:static;
   background:#f5f7fbf2;
-  backdrop-filter:blur(14px);
-}
-.scene-panel{
-  scroll-margin-top:86px;
-}
-@media(max-width:700px){
-  .scene-panel{
-    scroll-margin-top:132px;
-  }
 }
 
 

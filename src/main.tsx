@@ -278,7 +278,9 @@ function CodeFlowWorkspace({ user, onLogout }: { user: AuthUser; onLogout: () =>
     setLoading(true);
     setPlaying(false);
     setError('');
-    visualWalkthroughRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (window.matchMedia('(min-width: 701px)').matches) {
+      visualWalkthroughRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     try {
       const response = await fetch(`${API_BASE_URL}/api/trace`, {
         method: 'POST',
