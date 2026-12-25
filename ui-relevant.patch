@@ -1,0 +1,37 @@
+diff --git a/src/main.tsx b/src/main.tsx
+index dfdd100..1854ea3 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -172,18 +192,39 @@
+   const currentLesson = lessons.find(lesson => lesson.id === selectedLessonId) ?? lessons[0];
+   const conceptLessons = lessons.filter(lesson => lesson.concept === currentLesson.concept);
+   const conceptSubtopics = [...new Set(conceptLessons.map(lesson => lesson.subtopic))];
+   const subtopicLessons = conceptLessons.filter(lesson => lesson.subtopic === currentLesson.subtopic);
+-  const exampleNumber = subtopicLessons.findIndex(lesson => lesson.id === currentLesson.id) + 1;
++  const exampleCount = (topic: string) => lessons.filter(lesson => lesson.concept === topic).length;
++  const subtopicExampleCount = (subtopic: string) => conceptLessons.filter(lesson => lesson.subtopic === subtopic).length;
+   const visibleState = current?.state ?? {};
+@@ -291,2 +325,9 @@
+       <div className="brand"><div className="brand-mark"><Waves size={19} /></div><span>codeflow</span><span className="tag">LEARN BY WATCHING</span></div>
+-      <label className="top-center language-picker"><span className="demo-dot" /><span className="language-label">LANGUAGE</span><select aria-label="Programming language" defaultValue="python"><option value="python">Python</option><option value="javascript" disabled>JavaScript — coming soon</option><option value="java" disabled>Java — coming soon</option><option value="cpp" disabled>C++ — coming soon</option></select></label>
++      <label className="language-picker">
++        <span className="demo-dot" aria-hidden="true" />
++        <span className="language-label">LANGUAGE</span>
++        <select aria-label="Programming language" value="python" disabled={loading}>
++          <option value="python">Python</option>
++          <option value="java" disabled>Java (coming soon)</option>
++        </select>
++      </label>
+@@ -300 +341 @@
+-      }}>{concepts.map(concept => <option key={concept} value={concept}>{concept}</option>)}</select></label>
++      }}>{concepts.map(concept => <option key={concept} value={concept}>{concept} ({exampleCount(concept)} examples)</option>)}</select></label>
+@@ -304 +345 @@
+-      }}>{conceptSubtopics.map(subtopic => <option key={subtopic} value={subtopic}>{subtopic}</option>)}</select></label>
++      }}>{conceptSubtopics.map(subtopic => <option key={subtopic} value={subtopic}>{subtopic} ({subtopicExampleCount(subtopic)} examples)</option>)}</select></label>
+diff --git a/src/style.css b/src/style.css
+index 24895d1..29dd5f8 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -601 +601 @@
+-.language-picker{gap:8px;flex:none}
++.language-picker{display:flex;align-items:center;gap:8px;flex:none}

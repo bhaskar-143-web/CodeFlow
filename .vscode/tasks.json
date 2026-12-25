@@ -1,0 +1,210 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run CodeFlow frontend",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"dev",
+				"--",
+				"--host",
+				"localhost"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run CodeFlow backend",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"uvicorn",
+				"backend.app:app",
+				"--host",
+				"127.0.0.1",
+				"--port",
+				"8000",
+				"--env-file",
+				".env"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Install CodeFlow backend dependencies",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"-m",
+				"pip",
+				"install",
+				"-r",
+				"backend\\requirements.txt"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run CodeFlow frontend memory boost",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"--max-old-space-size=4096",
+				"node_modules\\vite\\bin\\vite.js",
+				"--host",
+				"localhost"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "inspect-ui-diffs",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"--no-pager",
+				"diff",
+				"--",
+				"src/main.tsx",
+				"src/style.css"
+			],
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "save-ui-diffs",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"git --no-pager diff -- src/main.tsx > ui-main.diff & git --no-pager diff -- src/style.css > ui-style.diff"
+			],
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "save-zero-diffs",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"git --no-pager diff --unified=0 -- src/main.tsx > ui-main-zero.diff & git --no-pager diff --unified=0 -- src/style.css > ui-style-zero.diff"
+			],
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "check-ui-patch",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"git apply --cached --recount --check ui-relevant.patch"
+			],
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "save-head-files",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"git show HEAD:src/main.tsx > ui-main-head.tsx & git show HEAD:src/style.css > ui-style-head.css"
+			],
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "check-ui-patch-2",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"git apply --cached --recount --check ui-relevant.patch"
+			],
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "check-ui-patch-verbose",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"git apply --cached --check --verbose --recount ui-relevant.patch"
+			],
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "capture-add-p-hunks",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"(for /L %i in (1,1,30) do @echo n) | git add -p -- src/main.tsx > ui-add-p-output.txt 2>&1"
+			],
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "capture-add-p-hunks-2",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"(for /L %i in (1,1,30) do @echo(n) | git add -p -- src/main.tsx > ui-add-p-output-2.txt 2>&1"
+			],
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "capture-add-p-hunks-bash",
+			"type": "shell",
+			"command": "C:\\Program Files\\Git\\bin\\bash.exe",
+			"args": [
+				"-lc",
+				"for i in $(seq 1 30); do printf 'n\\n'; done | git add -p -- src/main.tsx > ui-add-p-output-3.txt 2>&1"
+			],
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "capture-add-p-hunks-file",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/s",
+				"/c",
+				"git add -p -- src/main.tsx < ui-add-p-input.txt > ui-add-p-output-4.txt 2>&1"
+			],
+			"problemMatcher": [],
+			"group": "test"
+		}
+	]
+}

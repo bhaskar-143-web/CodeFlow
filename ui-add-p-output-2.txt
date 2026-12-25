@@ -1,0 +1,63 @@
+diff --git a/src/main.tsx b/src/main.tsx
+index dfdd100..1854ea3 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -1,12 +1,26 @@
+ import React, { useEffect, useMemo, useRef, useState } from 'react';
+ import { createRoot } from 'react-dom/client';
+-import { Activity, ChevronLeft, ChevronRight, CircleHelp, Code2, FastForward, LogOut, Pause, Play, RotateCcw, Terminal, Waves } from 'lucide-react';
++import { Activity, ChevronLeft, ChevronRight, Code2, LogOut, Pause, Play, RotateCcw, Terminal, Waves } from 'lucide-react';
+ import './style.css';
+ import { concepts, lessons, type Lesson } from './lessons';
+ 
+ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
+ 
+ type Change = { name: string; before?: unknown; after: unknown };
++type XRaySegment = {
++  text: string;
++  tone?: 'plain' | 'focus' | 'value' | 'muted' | 'true' | 'false';
++};
++type XRayStep = {
++  kind: 'lookup' | 'compute';
++  segments: XRaySegment[];
++  note: string;
++};
++type XRayData = {
++  lineText: string;
++  steps: XRayStep[];
++  outcome?: string;
++};
+ // Each language adapter should normalize its runtime events into this shared scene contract.
+ type TraceEvent = {
+   type: string;
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? Only one letter is expected, got 'n '
+(1/9) Stage this hunk [y,n,q,a,d,k,K,j,J,g,/,s,e,p,P,?]? 

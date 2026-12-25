@@ -1,0 +1,1043 @@
+diff --git a/src/style.css b/src/style.css
+index 24895d1..29dd5f8 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -1 +1 @@
+-﻿@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
++@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+@@ -601 +601 @@ footer{font-size:10px;letter-spacing:.05em}
+-.language-picker{gap:8px;flex:none}
++.language-picker{display:flex;align-items:center;gap:8px;flex:none}
+@@ -608,0 +609,1032 @@ footer{font-size:10px;letter-spacing:.05em}
++
++/* Keep the workspace header visible while the walkthrough is in use. */
++.topbar{
++  position:sticky;
++  top:0;
++  z-index:30;
++  background:#f5f7fbf2;
++  backdrop-filter:blur(14px);
++}
++.scene-panel{
++  scroll-margin-top:86px;
++}
++@media(max-width:700px){
++  .scene-panel{
++    scroll-margin-top:132px;
++  }
++}
++
++
++/* Expression X-Ray: clean, calm, step-by-step substitution view */
++.xray-heading{min-height:0;margin-bottom:14px;text-align:center}
++.xray-heading h1{margin:5px 0 4px;font-size:clamp(22px,2vw,29px);line-height:1.25}
++.xray-heading p{margin:0 auto;max-width:460px;font-size:14px;color:#c9d6ec}
++
++.xray-stack{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:0 auto 12px;max-width:660px;padding:6px 12px;border:1px solid #2e4b76;border-radius:999px;background:#142848d9}
++.xray-stack-label{font:700 10px/1 "Segoe UI",sans-serif;letter-spacing:.08em;color:#8cb2e8;margin-right:2px}
++.xray-stack-crumb{font:600 12px/1.2 "DM Mono",Consolas,monospace;color:#b8c9e4;padding:3px 7px;border-radius:6px}
++.xray-stack-crumb.is-active{background:#284878;color:#fff}
++.xray-stack-sep{color:#6d91c4;font-size:13px}
++
++.xray-card,.xray-empty-preview{width:100%;max-width:660px;margin:0 auto;border:1px solid #d9e1f0;border-radius:16px;background:#ffffff;box-shadow:0 18px 42px #07122645;overflow:hidden;text-align:left;animation:xray-settle .28s cubic-bezier(.2,.7,.25,1) both}
++.xray-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;border-bottom:1px solid #ebf0f7;background:#f7f9fd;color:#52617c;font:600 12px/1.2 "DM Mono",Consolas,monospace}
++.xray-line-pill{padding:3px 8px;border-radius:999px;background:#e8ecfa;color:#4a47a3;font:700 11px/1.2 "Segoe UI",sans-serif;letter-spacing:.04em}
++
++.xray-steps{padding:16px 18px;display:flex;flex-direction:column;gap:0}
++.xray-row{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px;border:1px solid transparent;border-radius:11px;transition:background .25s ease,border-color .25s ease}
++.xray-row.is-source{background:#f5f7fc;border-color:#e4e9f3}
++.xray-row.is-lookup{background:#f4f3ff;border-color:#dcd9fa}
++.xray-row.is-compute{background:#effaf6;border-color:#c8ebd9}
++
++.xray-badge{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 7px;border-radius:6px;font:700 10px/1 "Segoe UI",sans-serif;letter-spacing:.07em;white-space:nowrap}
++.badge-code{background:#e3e8f2;color:#4c5a74}
++.badge-read{background:#dedbff;color:#4b42b5}
++.badge-eval{background:#cff2e5;color:#126e53}
++
++.xray-step-body{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;min-width:0}
++.xray-expr{min-width:0;color:#22304a;font:500 16px/1.55 "DM Mono",Consolas,"Cascadia Code",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
++.xray-seg{border-radius:5px;transition:background .2s ease,color .2s ease}
++.xray-seg.seg-value{display:inline-block;padding:0 6px;margin:0 1px;background:#e6e3ff;color:#4338a8;font-weight:600;border:1px solid #c9c3fa}
++.xray-seg.seg-focus{display:inline-block;padding:0 7px;margin:0 1px;background:#d3f5e7;color:#0e654b;font-weight:700;border:1px solid #9be0c5}
++.xray-seg.seg-true{display:inline-block;padding:0 7px;margin:0 1px;background:#d1f4e6;color:#0d6a4c;font-weight:700;border:1px solid #8fdab9}
++.xray-seg.seg-false{display:inline-block;padding:0 7px;margin:0 1px;background:#ffe4e8;color:#a52a3f;font-weight:700;border:1px solid #f4b6c1}
++.xray-seg.seg-muted{color:#5e6c84;font-weight:500}
++
++.xray-note{flex:none;padding:3px 9px;border-radius:999px;background:#ffffffd9;border:1px solid #d9e1ef;color:#52617c;font:600 12px/1.3 "DM Mono",Consolas,monospace;white-space:nowrap}
++.xray-connector{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:12px;height:20px;padding:0 12px;color:#8fa1be;font:700 13px/1 "Segoe UI",sans-serif}
++.xray-connector span{text-align:center}
++
++.xray-outcome{display:flex;align-items:center;gap:10px;padding:11px 18px;border-top:1px solid #e6ebf4;background:#f4f6fb;color:#273652;font-size:14px}
++.xray-outcome-label{flex:none;font:700 10px/1 "Segoe UI",sans-serif;letter-spacing:.08em;color:#63728c}
++.xray-outcome strong{font:600 14px/1.4 "DM Mono",Consolas,monospace;overflow-wrap:anywhere}
++.xray-outcome.outcome-true{background:#ecf9f3;border-top-color:#c6e9da;color:#0f5e46}
++.xray-outcome.outcome-true .xray-outcome-label{color:#1b7e60}
++.xray-outcome.outcome-false{background:#fff2f4;border-top-color:#f3c8d0;color:#99283c}
++.xray-outcome.outcome-false .xray-outcome-label{color:#b33b50}
++
++.xray-empty{width:100%;max-width:660px;margin:0 auto;display:grid;gap:12px;justify-items:center}
++.xray-empty-preview{padding:16px 18px;opacity:.94}
++.xray-empty>p{margin:0;font-size:14px;color:#d2def2}
++.xray-empty>p strong{color:#fff}
++
++.xray-collection{width:100%;max-width:660px;margin:14px auto 0;padding:12px 15px;border:1px solid #2e4b76;border-radius:13px;background:#132645e6;text-align:left}
++.xray-collection-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
++.xray-collection-head strong{color:#f3f6ff;font:700 14px/1.2 "DM Mono",Consolas,monospace}
++.xray-collection-head span{padding:2px 7px;border-radius:999px;background:#223e68;color:#b8cdf0;font:600 11px/1.2 "Segoe UI",sans-serif}
++.xray-collection-track{display:flex;flex-wrap:wrap;gap:8px}
++.xray-cell{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:58px;padding:7px 11px;border:1px solid #30507d;border-radius:9px;background:#193155;color:#dbe6f8}
++.xray-cell span{font:600 10px/1 "DM Mono",Consolas,monospace;color:#89a9d8}
++.xray-cell b{font:600 14px/1.3 "DM Mono",Consolas,monospace}
++.xray-cell.is-current{border-color:#5fe0b5;background:#174746;color:#e6fff6;box-shadow:0 0 0 2px #5fe0b540}
++.xray-cell.is-current span{color:#8bf0cd}
++
++.guide-swatch.xray-swatch-read{background:#e6e3ff;border:1.5px solid #9d94f3}
++.guide-swatch.xray-swatch-eval{background:#d1f4e6;border:1.5px solid #3cb88f}
++.guide-swatch.xray-swatch-false{background:#ffe4e8;border:1.5px solid #df7587}
++
++@keyframes xray-settle{
++  from{opacity:.72;transform:translateY(4px)}
++  to{opacity:1;transform:translateY(0)}
++}
++
++@media(max-width:700px){
++  .xray-card-head{padding:9px 12px}
++  .xray-steps{padding:12px}
++  .xray-row{grid-template-columns:48px minmax(0,1fr);gap:8px;padding:8px 9px}
++  .xray-connector{grid-template-columns:48px minmax(0,1fr);gap:8px;padding:0 9px;height:18px}
++  .xray-expr{font-size:14px}
++  .xray-note{font-size:11px;white-space:normal}
++  .xray-outcome{padding:10px 12px;flex-wrap:wrap}
++  .xray-outcome strong{font-size:13px}
++}
++
++
++/* =====================================================================
++   Editorial 2-color system: Slate Navy (#1e3a5f) + Warm Amber (#b85d19)
++   on clean warm paper (#f5f5f2) — calm, focused, zero glow clutter.
++   ===================================================================== */
++:root{
++  --navy:#1e3a5f;
++  --navy-strong:#152c49;
++  --navy-soft:#eef2f7;
++  --navy-border:#c6d3e3;
++  --amber:#b85d19;
++  --amber-soft:#fdf3e7;
++  --amber-border:#e9c39b;
++  --amber-dark:#8d4210;
++  --paper:#f5f5f2;
++  --surface:#ffffff;
++  --surface-alt:#fafaf7;
++  --ink:#1f2421;
++  --muted-ink:#616661;
++  --border:#e2e1da;
++}
++
++body{
++  background:var(--paper);
++  color:var(--ink);
++}
++
++/* Header */
++.topbar{
++  background:#f5f5f2f2;
++  border-bottom:1px solid var(--border);
++}
++.brand{color:var(--ink)}
++.brand-mark{
++  background:var(--navy);
++  border-color:var(--navy);
++  color:#fff;
++  box-shadow:none;
++}
++.tag{color:var(--muted-ink)}
++.language-picker .demo-dot,.demo-dot,.live-dot,.tiny-green{
++  background:var(--amber);
++  box-shadow:none;
++}
++.language-label{color:var(--muted-ink)}
++.language-picker select{
++  background:var(--surface);
++  border-color:var(--border);
++  color:var(--ink);
++}
++.language-picker select:focus-visible{
++  outline-color:var(--navy);
++}
++.signed-in-user strong{color:var(--ink)}
++.signed-in-user span{color:var(--muted-ink)}
++.logout-button{
++  background:var(--surface);
++  border-color:var(--border);
++  color:var(--ink);
++}
++.logout-button:hover{
++  background:var(--navy-soft);
++  border-color:var(--navy-border);
++  color:var(--navy);
++}
++.run-button{
++  background:var(--navy);
++  border-color:var(--navy);
++  color:#fff;
++  box-shadow:none;
++}
++.run-button:hover{
++  background:var(--navy-strong);
++  border-color:var(--navy-strong);
++}
++
++/* Auth screen */
++.auth-shell{
++  background:var(--paper);
++}
++.auth-card{
++  background:var(--surface);
++  border:1px solid var(--border);
++  border-radius:16px;
++  box-shadow:0 6px 24px #1f24210b;
++}
++.auth-brand .brand-mark{
++  background:var(--navy);
++  border-color:var(--navy);
++  color:#fff;
++}
++.auth-eyebrow{color:var(--amber)}
++.auth-card h1{color:var(--ink)}
++.auth-description,.auth-card>p:not(.auth-description),.auth-footnote{color:var(--muted-ink)}
++.auth-error{
++  background:var(--amber-soft);
++  border-color:var(--amber-border);
++  color:var(--amber-dark);
++}
++
++/* Lesson picker & overview */
++.lesson-picker{
++  background:var(--surface);
++  border:1px solid var(--border);
++  box-shadow:0 1px 2px #1f242108;
++}
++.lesson-picker label>span{color:var(--navy)}
++.lesson-picker select{
++  background:var(--surface-alt);
++  border-color:var(--border);
++  color:var(--ink);
++}
++.lesson-picker select:focus{
++  border-color:var(--navy);
++  box-shadow:0 0 0 2px #1e3a5f20;
++}
++.lesson-picker-hint strong{color:var(--ink)}
++.lesson-picker-hint span{color:var(--muted-ink)}
++.lesson-intro{
++  background:var(--surface);
++  border:1px solid var(--border);
++  box-shadow:0 1px 2px #1f242108;
++}
++.lesson-point{
++  background:var(--surface-alt);
++  border:1px solid var(--border);
++}
++.lesson-goal>span,.lesson-logic>span{color:var(--navy)}
++.lesson-question>span{color:var(--amber)}
++.lesson-point p{color:var(--ink)}
++
++/* Shared panels */
++.panel,.bottom-area{
++  background:var(--surface);
++  border:1px solid var(--border);
++  box-shadow:0 1px 3px #1f24210a;
++}
++.panel-head,.console-head{
++  background:var(--surface-alt);
++  border-bottom:1px solid var(--border);
++}
++.panel-title{color:var(--ink)}
++.panel-title svg,.muted-icon{color:var(--navy)}
++.file-pill{
++  background:var(--surface);
++  border-color:var(--border);
++  color:var(--muted-ink);
++}
++
++/* Editor panel */
++.line-numbers{color:#8c918b}
++.line-numbers div.active{
++  background:var(--amber-soft);
++  color:var(--amber-dark);
++  font-weight:700;
++}
++.editor-wrap textarea{color:var(--ink)}
++.program-input{
++  background:var(--surface-alt);
++  border-top:1px solid var(--border);
++}
++.program-input>span{color:var(--navy)}
++.program-input textarea{
++  background:var(--surface);
++  border-color:var(--border);
++  color:var(--ink);
++}
++.program-input textarea:focus{
++  border-color:var(--navy);
++  box-shadow:0 0 0 2px #1e3a5f1e;
++}
++.program-input small,.editor-foot{color:var(--muted-ink)}
++.editor-foot{border-top:1px solid var(--border)}
++.reset-sample{
++  background:var(--amber-soft);
++  border-color:var(--amber-border);
++  color:var(--amber-dark);
++}
++.reset-sample:hover{
++  background:#fae6cf;
++  color:var(--amber-dark);
++}
++
++/* Center Line Breakdown panel — clean editorial canvas, no glow blobs */
++.ambient,.ambient-one,.ambient-two{display:none}
++.scene-panel{
++  background:var(--surface);
++  border:1px solid var(--navy-border);
++  border-top:3px solid var(--navy);
++  box-shadow:0 2px 8px #1e3a5f0f;
++}
++.scene-panel .panel-head{
++  background:var(--surface-alt);
++  border-bottom:1px solid var(--border);
++}
++.scene-panel .panel-title{color:var(--navy)}
++.scene-panel .panel-title svg{color:var(--navy)}
++.scene-count{
++  color:var(--navy);
++  font-weight:700;
++}
++.scene-canvas{
++  background:#fafaf7;
++}
++.scene-content .eyebrow{color:var(--amber)}
++.scene-content h1,.xray-heading h1{color:var(--ink)}
++.scene-content p,.xray-heading p{color:var(--muted-ink)}
++.scene-caption{
++  background:var(--surface-alt);
++  border-top:1px solid var(--border);
++  color:var(--muted-ink);
++}
++
++/* Stack breadcrumb */
++.xray-stack{
++  background:var(--navy-soft);
++  border:1px solid var(--navy-border);
++}
++.xray-stack-label{color:var(--navy)}
++.xray-stack-crumb{color:var(--muted-ink)}
++.xray-stack-crumb.is-active{
++  background:var(--navy);
++  color:#fff;
++}
++.xray-stack-sep{color:#8fa0b5}
++
++/* Line Breakdown card */
++.xray-card,.xray-empty-preview{
++  background:var(--surface);
++  border:1px solid var(--border);
++  border-radius:12px;
++  box-shadow:0 2px 10px #1f24210a;
++  animation:xray-settle .55s cubic-bezier(.22,.61,.36,1) both;
++}
++.xray-card-head{
++  background:var(--navy-soft);
++  border-bottom:1px solid var(--navy-border);
++  color:var(--navy);
++}
++.xray-line-pill{
++  background:var(--surface);
++  border:1px solid var(--navy-border);
++  color:var(--navy);
++}
++.xray-row.is-source{
++  background:var(--surface-alt);
++  border-color:var(--border);
++}
++.xray-row.is-lookup{
++  background:#f3f6fa;
++  border-color:var(--navy-border);
++}
++.xray-row.is-compute{
++  background:var(--amber-soft);
++  border-color:var(--amber-border);
++}
++.badge-code{
++  background:#e8e7e1;
++  color:var(--ink);
++}
++.badge-read{
++  background:var(--navy);
++  color:#fff;
++}
++.badge-eval{
++  background:var(--amber);
++  color:#fff;
++}
++.xray-expr{color:var(--ink)}
++.xray-seg.seg-value,.xray-seg.seg-true{
++  background:var(--navy-soft);
++  border:1px solid var(--navy-border);
++  color:var(--navy);
++  font-weight:700;
++}
++.xray-seg.seg-focus{
++  background:#fbe7cf;
++  border:1px solid var(--amber-border);
++  color:var(--amber-dark);
++  font-weight:700;
++}
++.xray-seg.seg-false{
++  background:#fff;
++  border:1.5px solid var(--amber-dark);
++  color:var(--amber-dark);
++  font-weight:700;
++}
++.xray-seg.seg-muted{color:#5d645f}
++.xray-note{
++  background:var(--surface);
++  border:1px solid var(--border);
++  color:var(--muted-ink);
++}
++.xray-connector{color:#9ca19b}
++
++.xray-outcome{
++  background:var(--surface-alt);
++  border-top:1px solid var(--border);
++  color:var(--ink);
++}
++.xray-outcome-label{color:var(--muted-ink)}
++.xray-outcome.outcome-true{
++  background:var(--navy-soft);
++  border-top-color:var(--navy-border);
++  color:var(--navy);
++}
++.xray-outcome.outcome-true .xray-outcome-label{color:var(--navy)}
++.xray-outcome.outcome-false{
++  background:var(--amber-soft);
++  border-top-color:var(--amber-border);
++  color:var(--amber-dark);
++}
++.xray-outcome.outcome-false .xray-outcome-label{color:var(--amber-dark)}
++
++.xray-empty>p{color:var(--muted-ink)}
++.xray-empty>p strong{color:var(--navy)}
++
++/* Focused collection strip */
++.xray-collection{
++  background:var(--surface);
++  border:1px solid var(--border);
++}
++.xray-collection-head strong{color:var(--navy)}
++.xray-collection-head span{
++  background:var(--navy-soft);
++  color:var(--navy);
++}
++.xray-cell{
++  background:var(--surface-alt);
++  border:1px solid var(--border);
++  color:var(--ink);
++}
++.xray-cell span{color:var(--muted-ink)}
++.xray-cell.is-current{
++  background:var(--amber-soft);
++  border:1.5px solid var(--amber);
++  color:var(--amber-dark);
++  box-shadow:none;
++}
++.xray-cell.is-current span{color:var(--amber-dark)}
++
++/* Right rail */
++.braces{color:var(--navy)}
++.state-item{border-bottom:1px solid var(--border)}
++.state-name{color:var(--ink)}
++.state-type{color:var(--muted-ink)}
++.state-item strong{color:var(--navy)}
++.empty-state{color:var(--muted-ink)}
++.why-card{
++  background:var(--amber-soft);
++  border:1px solid var(--amber-border);
++}
++.why-card>span{color:var(--amber-dark)}
++.why-card b{color:var(--ink)}
++.why-card small{color:var(--muted-ink)}
++.guide-row{color:var(--ink)}
++.guide-swatch.xray-swatch-read{
++  background:var(--navy-soft);
++  border:1.5px solid var(--navy);
++}
++.guide-swatch.xray-swatch-eval{
++  background:var(--amber-soft);
++  border:1.5px solid var(--amber);
++}
++.guide-swatch.xray-swatch-false{
++  background:#fff;
++  border:1.5px solid var(--amber-dark);
++}
++
++/* Bottom timeline, transport & console */
++.timeline-bar,.transport{border-bottom:1px solid var(--border)}
++.timeline-title,.timeline-end,.step-label,.speed-control,.console-status{color:var(--muted-ink)}
++.timeline-pulse{
++  background:var(--amber);
++  box-shadow:none;
++}
++.timeline-track{background:#deddd6}
++.track-fill{background:var(--navy)}
++.event-dot{
++  background:var(--surface);
++  border:1.5px solid #9da39d;
++}
++.event-dot.selected{
++  background:var(--amber);
++  border-color:var(--amber-dark);
++  box-shadow:none;
++}
++.transport-controls button{
++  background:var(--surface);
++  border-color:var(--border);
++  color:var(--ink);
++}
++.transport-controls .play-control{
++  background:var(--navy);
++  border-color:var(--navy);
++  color:#fff;
++}
++.speed-control select{
++  background:var(--surface);
++  border-color:var(--border);
++  color:var(--ink);
++}
++.console-content{color:var(--ink)}
++.console-line span{color:var(--amber);font-weight:700}
++.console-placeholder{color:var(--muted-ink)}
++.console-error{color:var(--amber-dark)}
++footer{color:var(--muted-ink)}
++footer i{color:var(--amber)}
++
++@keyframes xray-settle{
++  from{opacity:.35;transform:translateY(6px)}
++  to{opacity:1;transform:translateY(0)}
++}
++
++/* Hero contrast for Line Breakdown stage — stays strictly inside Navy + Amber palette */
++.scene-panel{
++  background:#172b45;
++  border:1px solid #122238;
++  border-top:3px solid var(--amber);
++  box-shadow:0 12px 32px #10213826;
++}
++.scene-panel .panel-head{
++  background:#122238;
++  border-bottom:1px solid #243d5e;
++}
++.scene-panel .panel-title{
++  color:#f4f6f9;
++  font-weight:700;
++}
++.scene-panel .panel-title svg{
++  color:#e89b5a;
++}
++.scene-count{
++  padding:3px 9px;
++  border-radius:999px;
++  background:#223c5e;
++  color:#f4f6f9;
++  font-weight:700;
++}
++.scene-canvas{
++  background:#172b45;
++}
++.scene-content .eyebrow{
++  color:#f0a868;
++}
++.scene-content h1,.xray-heading h1{
++  color:#ffffff;
++}
++.scene-content p,.xray-heading p{
++  color:#c9d4e3;
++}
++.scene-caption{
++  background:#122238;
++  border-top:1px solid #243d5e;
++  color:#c0cddf;
++}
++.scene-caption .demo-dot{
++  background:#e89b5a;
++}
++
++/* Stack breadcrumb on navy hero */
++.xray-stack{
++  background:#1e3656;
++  border-color:#2f4c73;
++}
++.xray-stack-label{color:#a8bdd6}
++.xray-stack-crumb{color:#d3dfed}
++.xray-stack-crumb.is-active{
++  background:var(--amber);
++  color:#fff;
++}
++.xray-stack-sep{color:#7c97b8}
++
++/* Crisp white breakdown card lifts sharply off the navy stage */
++.xray-card,.xray-empty-preview{
++  border:1px solid #d5dde7;
++  box-shadow:0 14px 34px #0a162645;
++}
++.xray-empty>p{
++  color:#d0dae8;
++}
++.xray-empty>p strong{
++  color:#ffffff;
++}
++
++/* Collection strip inside navy hero */
++.xray-collection{
++  background:#1e3656;
++  border-color:#2f4c73;
++}
++.xray-collection-head strong{color:#ffffff}
++.xray-collection-head span{
++  background:#2a466b;
++  color:#d6e1ef;
++}
++.xray-cell{
++  background:#14263e;
++  border-color:#304b70;
++  color:#eef2f7;
++}
++.xray-cell span{color:#9db3ce}
++.xray-cell.is-current{
++  background:var(--amber-soft);
++  border:2px solid #e89b5a;
++  color:var(--amber-dark);
++}
++.xray-cell.is-current span{color:var(--amber-dark)}
++
++
++/* =====================================================================
++   Outer Application UI: Clean White, Black & Grey (W3Schools / Docs feel)
++   Breakdown scene (.scene-panel / .xray-*) intentionally stays untouched.
++   ===================================================================== */
++body{
++  background:#f4f4f4;
++  color:#111111;
++}
++
++/* Header */
++.topbar{
++  background:#fffffff2;
++  border-bottom:1px solid #dddddd;
++}
++.brand{color:#111111}
++.brand-mark{
++  background:#111111;
++  border-color:#111111;
++  color:#ffffff;
++}
++.tag{color:#5e5e5e}
++.topbar .demo-dot,.editor-foot .demo-dot,.live-dot,.tiny-green{
++  background:#222222;
++  box-shadow:none;
++}
++.language-label{color:#555555}
++.language-picker select{
++  background:#ffffff;
++  border:1px solid #cfcfcf;
++  color:#111111;
++}
++.language-picker select:focus-visible{
++  outline:2px solid #111111;
++}
++.signed-in-user strong{color:#111111}
++.signed-in-user span{color:#5e5e5e}
++.logout-button{
++  background:#ffffff;
++  border:1px solid #cfcfcf;
++  color:#222222;
++}
++.logout-button:hover{
++  background:#efefef;
++  border-color:#b5b5b5;
++  color:#111111;
++}
++.run-button{
++  background:#111111;
++  border:1px solid #111111;
++  color:#ffffff;
++}
++.run-button:hover{
++  background:#2e2e2e;
++  border-color:#2e2e2e;
++}
++
++/* Auth screen */
++.auth-shell{
++  background:#f4f4f4;
++}
++.auth-card{
++  background:#ffffff;
++  border:1px solid #dcdcdc;
++  box-shadow:0 4px 18px #0000000d;
++}
++.auth-brand .brand-mark{
++  background:#111111;
++  border-color:#111111;
++  color:#ffffff;
++}
++.auth-eyebrow{color:#555555}
++.auth-card h1{color:#111111}
++.auth-description,.auth-card>p:not(.auth-description),.auth-footnote{color:#5a5a5a}
++.auth-error{
++  background:#f7f7f7;
++  border:1px solid #222222;
++  color:#111111;
++}
++
++/* Lesson picker & overview */
++.lesson-picker{
++  background:#ffffff;
++  border:1px solid #dcdcdc;
++  box-shadow:none;
++}
++.lesson-picker label>span{color:#333333}
++.lesson-picker select{
++  background:#f7f7f7;
++  border:1px solid #d0d0d0;
++  color:#111111;
++}
++.lesson-picker select:focus{
++  border-color:#111111;
++  box-shadow:0 0 0 2px #00000018;
++}
++.lesson-picker-hint strong{color:#111111}
++.lesson-picker-hint span{color:#5e5e5e}
++.lesson-intro{
++  background:#ffffff;
++  border:1px solid #dcdcdc;
++  box-shadow:none;
++}
++.lesson-point{
++  background:#f7f7f7;
++  border:1px solid #e3e3e3;
++}
++.lesson-goal>span,.lesson-logic>span,.lesson-question>span{color:#111111}
++.lesson-point p{color:#2b2b2b}
++
++/* Outer panels only — never touch .scene-panel */
++.panel:not(.scene-panel),.bottom-area{
++  background:#ffffff;
++  border:1px solid #dcdcdc;
++  box-shadow:0 1px 2px #00000008;
++}
++.panel:not(.scene-panel) .panel-head,.console-head{
++  background:#f5f5f5;
++  border-bottom:1px solid #e2e2e2;
++}
++.panel:not(.scene-panel) .panel-title,.console-head .panel-title{
++  color:#111111;
++}
++.panel:not(.scene-panel) .panel-title svg,.console-head .panel-title svg,.muted-icon{
++  color:#444444;
++}
++.file-pill{
++  background:#ffffff;
++  border:1px solid #d4d4d4;
++  color:#333333;
++}
++
++/* Editor panel */
++.line-numbers{color:#8a8a8a}
++.line-numbers div.active{
++  background:#ebebeb;
++  color:#111111;
++  font-weight:700;
++}
++.editor-wrap textarea{color:#111111}
++.program-input{
++  background:#f5f5f5;
++  border-top:1px solid #e2e2e2;
++}
++.program-input>span{color:#222222}
++.program-input textarea{
++  background:#ffffff;
++  border:1px solid #d0d0d0;
++  color:#111111;
++}
++.program-input textarea:focus{
++  border-color:#111111;
++  box-shadow:0 0 0 2px #00000018;
++}
++.program-input small,.editor-foot{color:#5e5e5e}
++.editor-foot{
++  background:#fafafa;
++  border-top:1px solid #e2e2e2;
++}
++.reset-sample{
++  background:#efefef;
++  border:1px solid #c9c9c9;
++  color:#111111;
++}
++.reset-sample:hover{
++  background:#e2e2e2;
++  color:#111111;
++}
++
++/* Right rail (Values right now & guide) */
++.braces{color:#111111}
++.state-item{border-bottom:1px solid #e8e8e8}
++.state-name{color:#111111}
++.state-type{color:#666666}
++.state-item strong{color:#111111}
++.empty-state{color:#666666}
++.why-card{
++  background:#f5f5f5;
++  border:1px solid #d9d9d9;
++}
++.why-card>span{color:#333333}
++.why-card b{color:#111111}
++.why-card small{color:#5e5e5e}
++.guide-row{color:#222222}
++
++/* Bottom timeline, transport & console */
++.timeline-bar,.transport{border-bottom:1px solid #e2e2e2}
++.timeline-title,.timeline-end,.step-label,.speed-control,.console-status{color:#555555}
++.timeline-pulse{
++  background:#111111;
++  box-shadow:none;
++}
++.timeline-track{background:#dcdcdc}
++.track-fill{background:#222222}
++.event-dot{
++  background:#ffffff;
++  border:1.5px solid #8c8c8c;
++}
++.event-dot.selected{
++  background:#111111;
++  border-color:#111111;
++  box-shadow:0 0 0 2px #d9d9d9;
++}
++.transport-controls button{
++  background:#ffffff;
++  border:1px solid #cfcfcf;
++  color:#111111;
++}
++.transport-controls button:hover:not(:disabled){
++  background:#f0f0f0;
++}
++.transport-controls .play-control{
++  background:#111111;
++  border-color:#111111;
++  color:#ffffff;
++}
++.transport-controls .play-control:hover:not(:disabled){
++  background:#2e2e2e;
++}
++.speed-control select{
++  background:#ffffff;
++  border:1px solid #cfcfcf;
++  color:#111111;
++}
++.console-content{color:#111111}
++.console-line span{color:#111111;font-weight:700}
++.console-placeholder{color:#666666}
++.console-error{color:#222222;font-weight:600}
++footer{color:#5e5e5e}
++footer i{color:#111111}
++
++
++/* Buttons & Boxes: Classic Green (#04AA6D) + Clean Blue (#1d6fb8)
++   Line Breakdown scene (.scene-panel / .xray-*) stays untouched. */
++:root{
++  --ui-green:#04aa6d;
++  --ui-green-hover:#059862;
++  --ui-green-soft:#eaf7f1;
++  --ui-green-border:#b3e0cc;
++  --ui-blue:#1d6fb8;
++  --ui-blue-hover:#155a96;
++  --ui-blue-soft:#eef5fc;
++  --ui-blue-border:#bdd5ee;
++}
++
++/* Header & primary buttons */
++.brand-mark{
++  background:var(--ui-green);
++  border-color:var(--ui-green);
++  color:#ffffff;
++}
++.topbar .demo-dot,.editor-foot .demo-dot,.live-dot,.tiny-green{
++  background:var(--ui-green);
++}
++.run-button{
++  background:var(--ui-green);
++  border-color:var(--ui-green);
++  color:#ffffff;
++}
++.run-button:hover{
++  background:var(--ui-green-hover);
++  border-color:var(--ui-green-hover);
++}
++.logout-button{
++  background:var(--ui-blue-soft);
++  border-color:var(--ui-blue-border);
++  color:var(--ui-blue);
++}
++.logout-button:hover{
++  background:var(--ui-blue);
++  border-color:var(--ui-blue);
++  color:#ffffff;
++}
++.language-picker select{
++  border-color:var(--ui-blue-border);
++  background:var(--ui-blue-soft);
++  color:#133b61;
++}
++.language-picker select:focus-visible{
++  outline:2px solid var(--ui-blue);
++}
++
++/* Lesson picker & info boxes */
++.lesson-picker{
++  background:var(--ui-blue-soft);
++  border:1px solid var(--ui-blue-border);
++}
++.lesson-picker label>span{color:var(--ui-blue)}
++.lesson-picker select{
++  background:#ffffff;
++  border:1px solid var(--ui-blue-border);
++  color:#111111;
++}
++.lesson-picker select:focus{
++  border-color:var(--ui-blue);
++  box-shadow:0 0 0 2px #1d6fb826;
++}
++.lesson-intro{
++  background:#ffffff;
++  border:1px solid #d9d9d9;
++}
++.lesson-goal{
++  background:var(--ui-green-soft);
++  border:1px solid var(--ui-green-border);
++  border-left:3px solid var(--ui-green);
++}
++.lesson-goal>span{color:#03794e}
++.lesson-logic{
++  background:var(--ui-blue-soft);
++  border:1px solid var(--ui-blue-border);
++  border-left:3px solid var(--ui-blue);
++}
++.lesson-logic>span{color:var(--ui-blue)}
++.lesson-question{
++  background:var(--ui-green-soft);
++  border:1px solid var(--ui-green-border);
++  border-left:3px solid var(--ui-green);
++}
++.lesson-question>span{color:#03794e}
++
++/* Outer boxes (editor, right rail, bottom bar) */
++.panel:not(.scene-panel),.bottom-area{
++  border:1px solid var(--ui-blue-border);
++}
++.panel:not(.scene-panel) .panel-head,.console-head{
++  background:var(--ui-blue-soft);
++  border-bottom:1px solid var(--ui-blue-border);
++}
++.panel:not(.scene-panel) .panel-title svg,.console-head .panel-title svg{
++  color:var(--ui-blue);
++}
++.file-pill{
++  background:#ffffff;
++  border:1px solid var(--ui-blue-border);
++  color:var(--ui-blue);
++  font-weight:600;
++}
++.line-numbers div.active{
++  background:var(--ui-green-soft);
++  color:#03794e;
++}
++.program-input{
++  background:var(--ui-blue-soft);
++  border-top:1px solid var(--ui-blue-border);
++}
++.program-input>span{color:var(--ui-blue)}
++.program-input textarea{
++  background:#ffffff;
++  border:1px solid var(--ui-blue-border);
++}
++.program-input textarea:focus{
++  border-color:var(--ui-blue);
++  box-shadow:0 0 0 2px #1d6fb826;
++}
++.reset-sample{
++  background:var(--ui-blue-soft);
++  border:1px solid var(--ui-blue-border);
++  color:var(--ui-blue);
++}
++.reset-sample:hover{
++  background:var(--ui-blue);
++  border-color:var(--ui-blue);
++  color:#ffffff;
++}
++
++/* Right rail boxes */
++.braces{color:var(--ui-blue)}
++.state-item strong{color:#133b61}
++.why-card{
++  background:var(--ui-green-soft);
++  border:1px solid var(--ui-green-border);
++  border-left:3px solid var(--ui-green);
++}
++.why-card>span{color:#03794e}
++
++/* Timeline & buttons */
++.timeline-pulse{background:var(--ui-green)}
++.timeline-track{background:#d7e4f2}
++.track-fill{background:var(--ui-green)}
++.event-dot{
++  border:1.5px solid var(--ui-blue);
++  background:#ffffff;
++}
++.event-dot.selected{
++  background:var(--ui-green);
++  border-color:var(--ui-green-hover);
++  box-shadow:0 0 0 2px #04aa6d33;
++}
++.transport-controls button{
++  background:var(--ui-blue-soft);
++  border:1px solid var(--ui-blue-border);
++  color:var(--ui-blue);
++}
++.transport-controls button:hover:not(:disabled){
++  background:var(--ui-blue);
++  border-color:var(--ui-blue);
++  color:#ffffff;
++}
++.transport-controls .play-control{
++  background:var(--ui-green);
++  border-color:var(--ui-green);
++  color:#ffffff;
++}
++.transport-controls .play-control:hover:not(:disabled){
++  background:var(--ui-green-hover);
++  border-color:var(--ui-green-hover);
++}
++.speed-control select{
++  background:#ffffff;
++  border:1px solid var(--ui-blue-border);
++  color:var(--ui-blue);
++}
++.console-line span{color:var(--ui-green)}
++footer i{color:var(--ui-green)}
++
++/* Clean 3-column lesson picker after removing redundant hint box */
++.lesson-picker{
++  grid-template-columns:repeat(3,minmax(0,1fr));
++}
++@media(max-width:700px){
++  .lesson-picker{grid-template-columns:1fr}
++}

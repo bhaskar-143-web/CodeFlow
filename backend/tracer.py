@@ -66,7 +66,7 @@ class _VirtualFile:
 class SafePythonTracer:
     """Interpret a small Python teaching subset without eval() or exec()."""
 
-    def __init__(self, inputs: list[str] | None = None) -> None:
+    def __init__(self, inputs: list[str] | None = None, source: str = "") -> None:
         self.values: dict[str, Any] = {}
         self.input_values = inputs or []
         self.input_index = 0
@@ -81,6 +81,10 @@ class SafePythonTracer:
         self.async_functions: set[str] = set()
         self.generator_functions: set[str] = set()
         self.generator_capture: list[Any] | None = None
+        self._source_lines = source.splitlines()
+        self._rec_line: int | None = None
+        self._rec_items: list[dict[str, Any]] = []
+        self._rec_seq: int = 0
 
     def safe_value(self, value: Any, seen: set[int] | None = None) -> Any:
         if seen is None:
@@ -141,6 +145,7 @@ class SafePythonTracer:
         narration: str,
         changes: list[dict[str, Any]] | None = None,
         focus: dict[str, Any] | None = None,
+        xray: dict[str, Any] | None = None,
     ) -> None:
         if len(self.events) >= MAX_EVENTS:
             raise TraceProblem(f"Trace is limited to {MAX_EVENTS} events.")
@@ -157,7 +162,291 @@ class SafePythonTracer:
         }
         if focus is not None:
             event["focus"] = focus
+        built_xray = xray if xray is not None else self._build_xray(node, kind, narration, changes or [])
+        if built_xray is not None:
+            event["xray"] = built_xray
         self.events.append(event)
+
+    @staticmethod
+    def _byte_to_char(line: str, byte_offset: int) -> int:
+        return len(line.encode("utf-8")[:byte_offset].decode("utf-8", errors="ignore"))
+
+    @staticmethod
+    def _short_text(text: str, limit: int = 26) -> str:
+        return text if len(text) <= limit else text[: limit - 1] + "…"
+
+    def _xray_value(self, value: Any, max_len: int = 28) -> str | None:
+        if value is None or isinstance(value, (bool, int, float)):
+            return repr(value)
+        if isinstance(value, str):
+            text = repr(value)
+            if len(text) <= max_len:
+                return text
+            keep = max(4, max_len - 4)
+            return repr(value[:keep] + "…")
+        if isinstance(value, (_SafeModule, _VirtualFile)):
+            return None
+        if isinstance(value, tuple) and len(value) == 3 and value[0] == "module_attribute":
+            return None
+        if isinstance(value, _SafeInstance):
+            return f"<{value.class_name}>"
+        if isinstance(value, (list, tuple, dict, set, range)):
+            try:
+                text = self.describe(value)
+            except Exception:
+                return None
+            return text if len(text) <= max_len else None
+        return None
+
+    def _record_eval(self, node: ast.expr, value: Any) -> None:
+        if self._rec_line is None:
+            return
+        if isinstance(node, (ast.Constant, ast.List, ast.Tuple, ast.Dict, ast.Set)):
+            return
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "print":
+            return
+        if isinstance(node, ast.Name) and (node.id in self.functions or node.id in self.classes):
+            return
+        if getattr(node, "lineno", None) != self._rec_line or getattr(node, "end_lineno", None) != self._rec_line:
+            return
+        if not 1 <= self._rec_line <= len(self._source_lines):
+            return
+        col_start = getattr(node, "col_offset", None)
+        col_end = getattr(node, "end_col_offset", None)
+        if col_start is None or col_end is None:
+            return
+        raw_line = self._source_lines[self._rec_line - 1]
+        start = self._byte_to_char(raw_line, col_start)
+        end = self._byte_to_char(raw_line, col_end)
+        if not (0 <= start < end <= len(raw_line)):
+            return
+        if isinstance(node, ast.Name):
+            kind = "lookup"
+        elif isinstance(node, ast.Attribute):
+            kind = "lookup"
+        else:
+            kind = "compute"
+        val_text = self._xray_value(value, max_len=26 if kind == "lookup" else 30)
+        if val_text is None:
+            return
+        raw_expr = raw_line[start:end]
+        if raw_expr.strip() == val_text.strip():
+            return
+        tone = "true" if value is True else "false" if value is False else ("value" if kind == "lookup" else "focus")
+        self._rec_seq += 1
+        entry = {
+            "start": start,
+            "end": end,
+            "kind": kind,
+            "value": val_text,
+            "raw": raw_expr,
+            "tone": tone,
+            "seq": self._rec_seq,
+        }
+        for index, existing in enumerate(self._rec_items):
+            if existing["start"] == start and existing["end"] == end and existing["kind"] == kind:
+                self._rec_items[index] = entry
+                return
+        self._rec_items.append(entry)
+
+    @staticmethod
+    def _render_segments(
+        line: str,
+        active: dict[tuple[int, int], tuple[str, str]],
+        fresh: set[tuple[int, int]],
+        muted_when_old: bool = True,
+    ) -> tuple[list[dict[str, str]], str]:
+        ordered = sorted(active.items(), key=lambda item: (item[0][0], -(item[0][1] - item[0][0])))
+        segments: list[dict[str, str]] = []
+        cursor = 0
+        plain_parts: list[str] = []
+        for (s, e), (text, tone) in ordered:
+            if s < cursor:
+                continue
+            if s > cursor:
+                chunk = line[cursor:s]
+                segments.append({"text": chunk, "tone": "plain"})
+                plain_parts.append(chunk)
+            seg_tone = tone if (s, e) in fresh or not muted_when_old else "muted"
+            segments.append({"text": text, "tone": seg_tone})
+            plain_parts.append(text)
+            cursor = e
+        if cursor < len(line):
+            chunk = line[cursor:]
+            segments.append({"text": chunk, "tone": "plain"})
+            plain_parts.append(chunk)
+        return segments, "".join(plain_parts)
+
+    @staticmethod
+    def _render_slice(line: str, start: int, end: int, active: dict[tuple[int, int], tuple[str, str]]) -> str:
+        ordered = sorted(
+            ((k, v) for k, v in active.items() if k[0] >= start and k[1] <= end),
+            key=lambda item: (item[0][0], -(item[0][1] - item[0][0])),
+        )
+        parts: list[str] = []
+        cursor = start
+        for (s, e), (text, _tone) in ordered:
+            if s < cursor:
+                continue
+            if s > cursor:
+                parts.append(line[cursor:s])
+            parts.append(text)
+            cursor = e
+        if cursor < end:
+            parts.append(line[cursor:end])
+        return "".join(parts)
+
+    def _build_outcome(self, kind: str, narration: str, changes: list[dict[str, Any]]) -> str:
+        if kind in {"setup", "assignment"} and changes:
+            if len(changes) == 1:
+                change = changes[0]
+                after = self._short_text(self._xray_value(change.get("after"), 32) or self.describe(change.get("after")), 30)
+                if "before" in change:
+                    before = self._short_text(self._xray_value(change.get("before"), 24) or self.describe(change.get("before")), 20)
+                    return f"{change['name']}: {before} → {after}"
+                return f"{change['name']} = {after}"
+            parts = []
+            for change in changes[:3]:
+                after = self._short_text(self._xray_value(change.get("after"), 16) or "...", 16)
+                parts.append(f"{change['name']} = {after}")
+            return "  ·  ".join(parts)
+        if kind == "iteration" and changes:
+            parts = []
+            for change in changes[:3]:
+                after = self._short_text(self._xray_value(change.get("after"), 22) or self.describe(change.get("after")), 22)
+                parts.append(f"{change['name']} = {after}")
+            return "  ·  ".join(parts)
+        return narration
+
+    def _build_aug_assign_xray(self, node: ast.AugAssign, name: str, before: Any, rhs: Any, after: Any) -> dict[str, Any] | None:
+        lineno = getattr(node, "lineno", None)
+        if not lineno or not 1 <= lineno <= len(self._source_lines):
+            return None
+        source_line = self._source_lines[lineno - 1].lstrip()
+        op_map = {
+            ast.Add: "+",
+            ast.Sub: "-",
+            ast.Mult: "*",
+            ast.Div: "/",
+            ast.FloorDiv: "//",
+            ast.Mod: "%",
+            ast.Pow: "**",
+            ast.BitAnd: "&",
+        }
+        symbol = op_map.get(type(node.op))
+        before_txt = self._xray_value(before, 24)
+        rhs_txt = self._xray_value(rhs, 24)
+        after_txt = self._xray_value(after, 28)
+        if not symbol or before_txt is None or rhs_txt is None or after_txt is None:
+            return None
+        rhs_is_literal = isinstance(node.value, ast.Constant)
+        note_parts = [f"{name} = {before_txt}"]
+        if not rhs_is_literal and isinstance(node.value, ast.Name):
+            note_parts.append(f"{node.value.id} = {rhs_txt}")
+        steps = [
+            {
+                "kind": "lookup",
+                "note": " · ".join(note_parts),
+                "segments": [
+                    {"text": f"{name} = ", "tone": "plain"},
+                    {"text": before_txt, "tone": "value"},
+                    {"text": f" {symbol} ", "tone": "plain"},
+                    {"text": rhs_txt, "tone": "plain" if rhs_is_literal else "value"},
+                ],
+            },
+            {
+                "kind": "compute",
+                "note": f"{before_txt} {symbol} {rhs_txt} → {after_txt}",
+                "segments": [
+                    {"text": f"{name} = ", "tone": "plain"},
+                    {"text": after_txt, "tone": "focus"},
+                ],
+            },
+        ]
+        return {
+            "lineText": source_line,
+            "steps": steps,
+            "outcome": f"{name}: {before_txt} → {after_txt}",
+        }
+
+    def _build_xray(self, node: ast.AST, kind: str, narration: str, changes: list[dict[str, Any]]) -> dict[str, Any] | None:
+        lineno = getattr(node, "lineno", None)
+        if not lineno or not 1 <= lineno <= len(self._source_lines):
+            return None
+        raw_line = self._source_lines[lineno - 1]
+        indent = len(raw_line) - len(raw_line.lstrip())
+        source_line = raw_line.lstrip()
+        outcome = self._build_outcome(kind, narration, changes)
+        if kind not in {"setup", "assignment", "branch", "output", "return", "await", "module", "file"} or self._rec_line != lineno:
+            return {"lineText": source_line, "steps": [], "outcome": outcome}
+
+        rel_items: list[dict[str, Any]] = []
+        for item in self._rec_items:
+            s = item["start"] - indent
+            e = item["end"] - indent
+            if 0 <= s < e <= len(source_line):
+                rel_items.append({**item, "s": s, "e": e})
+        if not rel_items:
+            return {"lineText": source_line, "steps": [], "outcome": outcome}
+
+        steps: list[dict[str, Any]] = []
+        active: dict[tuple[int, int], tuple[str, str]] = {}
+        last_rendered = source_line
+
+        lookups = [item for item in rel_items if item["kind"] == "lookup"]
+        if lookups:
+            lookups.sort(key=lambda item: (item["s"], -(item["e"] - item["s"])))
+            chosen_lookups: list[dict[str, Any]] = []
+            occupied = -1
+            for item in lookups:
+                if item["s"] < occupied:
+                    continue
+                chosen_lookups.append(item)
+                occupied = item["e"]
+            fresh_keys: set[tuple[int, int]] = set()
+            seen_notes: list[str] = []
+            for item in chosen_lookups:
+                key = (item["s"], item["e"])
+                active[key] = (item["value"], item["tone"])
+                fresh_keys.add(key)
+                label = f"{item['raw'].strip()} = {self._short_text(item['value'], 18)}"
+                if label not in seen_notes:
+                    seen_notes.append(label)
+            segments, rendered = self._render_segments(source_line, active, fresh_keys, muted_when_old=False)
+            if rendered != last_rendered:
+                note = " · ".join(seen_notes[:2]) if len(seen_notes) <= 2 else "Plug in values"
+                steps.append({"kind": "lookup", "segments": segments, "note": note})
+                last_rendered = rendered
+
+        computes = [item for item in rel_items if item["kind"] == "compute"]
+        computes.sort(key=lambda item: (item["e"] - item["s"], item["seq"]))
+        compute_steps: list[dict[str, Any]] = []
+        for item in computes:
+            s, e = item["s"], item["e"]
+            prev_expr = self._render_slice(source_line, s, e, active).strip()
+            if prev_expr == item["value"].strip():
+                continue
+            for existing_key in list(active.keys()):
+                if existing_key[0] >= s and existing_key[1] <= e:
+                    del active[existing_key]
+            key = (s, e)
+            active[key] = (item["value"], item["tone"])
+            segments, rendered = self._render_segments(source_line, active, {key}, muted_when_old=True)
+            if rendered == last_rendered:
+                continue
+            note_left = self._short_text(prev_expr, 20)
+            note_right = self._short_text(item["value"], 18)
+            compute_steps.append({
+                "kind": "compute",
+                "segments": segments,
+                "note": f"{note_left} → {note_right}",
+            })
+            last_rendered = rendered
+
+        if len(compute_steps) > 4:
+            compute_steps = compute_steps[:3] + [compute_steps[-1]]
+        steps.extend(compute_steps)
+        return {"lineText": source_line, "steps": steps, "outcome": outcome}
 
     def change(self, name: str, before: Any, after: Any) -> dict[str, Any]:
         item: dict[str, Any] = {"name": name, "after": self.safe_value(after)}
@@ -176,6 +465,16 @@ class SafePythonTracer:
             self.run_statement(statement)
 
     def run_statement(self, node: ast.stmt) -> None:
+        prev = (self._rec_line, self._rec_items, self._rec_seq)
+        self._rec_line = getattr(node, "lineno", None)
+        self._rec_items = []
+        self._rec_seq = 0
+        try:
+            self._run_statement_inner(node)
+        finally:
+            self._rec_line, self._rec_items, self._rec_seq = prev
+
+    def _run_statement_inner(self, node: ast.stmt) -> None:
         if isinstance(node, ast.Import):
             allowed = {"math", "statistics", "asyncio"}
             for alias in node.names:
@@ -388,9 +687,11 @@ class SafePythonTracer:
             if name not in self.values:
                 raise TraceProblem(f"'{name}' must be created before it can be updated.")
             before = self.values[name]
-            after = self.apply_operator(node.op, before, self.evaluate(node.value))
+            rhs = self.evaluate(node.value)
+            after = self.apply_operator(node.op, before, rhs)
             self.values[name] = after
-            self.emit("assignment", node, f"Updated {name} to {self.describe(after)}.", [self.change(name, before, after)])
+            aug_xray = self._build_aug_assign_xray(node, name, before, rhs, after)
+            self.emit("assignment", node, f"Updated {name} to {self.describe(after)}.", [self.change(name, before, after)], xray=aug_xray)
             return
 
         if isinstance(node, ast.If):
@@ -414,7 +715,11 @@ class SafePythonTracer:
             ended_by_break = False
             self.loop_depth += 1
             try:
-                while self.truthy(self.evaluate(node.test)):
+                while True:
+                    self._rec_items = []
+                    self._rec_seq = 0
+                    if not self.truthy(self.evaluate(node.test)):
+                        break
                     if iteration >= MAX_LOOP_ITEMS:
                         raise TraceProblem(f"While loops are limited to {MAX_LOOP_ITEMS} turns.")
                     iteration += 1
@@ -707,6 +1012,10 @@ class SafePythonTracer:
         self.call_stack.append(qualified_name)
         parent_loop_depth = self.loop_depth
         self.loop_depth = 0
+        saved_rec = (self._rec_line, self._rec_items, self._rec_seq)
+        self._rec_line = None
+        self._rec_items = []
+        self._rec_seq = 0
         result = None
         try:
             self.run_block(method.body)
@@ -718,6 +1027,7 @@ class SafePythonTracer:
             self.call_stack.pop()
             self.values = saved_values
             self.loop_depth = parent_loop_depth
+            self._rec_line, self._rec_items, self._rec_seq = saved_rec
         return result
 
     def call_function(self, node: ast.Call) -> Any:
@@ -738,6 +1048,10 @@ class SafePythonTracer:
                 saved_values = self.values
                 self.values = {**saved_values, **dict(zip(parameters, arguments))}
                 self.call_stack.append(function.name)
+                saved_rec = (self._rec_line, self._rec_items, self._rec_seq)
+                self._rec_line = None
+                self._rec_items = []
+                self._rec_seq = 0
                 try:
                     self.run_block(function.body)
                 except _ReturnSignal:
@@ -745,6 +1059,7 @@ class SafePythonTracer:
                 finally:
                     self.call_stack.pop()
                     self.values = saved_values
+                    self._rec_line, self._rec_items, self._rec_seq = saved_rec
                 return list(self.generator_capture)
             finally:
                 self.generator_capture = saved_capture
@@ -766,6 +1081,10 @@ class SafePythonTracer:
         self.call_stack.append(("async:" if isinstance(function, ast.AsyncFunctionDef) else "") + function.name)
         parent_loop_depth = self.loop_depth
         self.loop_depth = 0
+        saved_rec = (self._rec_line, self._rec_items, self._rec_seq)
+        self._rec_line = None
+        self._rec_items = []
+        self._rec_seq = 0
         result = None
         try:
             self.run_block(function.body)
@@ -777,9 +1096,15 @@ class SafePythonTracer:
             self.call_stack.pop()
             self.values = saved_values
             self.loop_depth = parent_loop_depth
+            self._rec_line, self._rec_items, self._rec_seq = saved_rec
         return result
 
     def evaluate(self, node: ast.expr) -> Any:
+        result = self._evaluate_inner(node)
+        self._record_eval(node, result)
+        return result
+
+    def _evaluate_inner(self, node: ast.expr) -> Any:
         if isinstance(node, ast.JoinedStr):
             pieces: list[str] = []
             for value_node in node.values:
@@ -1352,7 +1677,7 @@ def trace_code(source: str, inputs: list[str] | None = None) -> dict[str, Any]:
             return {"events": [], "output": "", "error": f"Code is limited to {MAX_SOURCE_NODES} syntax nodes."}
         if inputs is not None and (len(inputs) > MAX_LOOP_ITEMS or any(not isinstance(value, str) for value in inputs)):
             raise TraceProblem(f"Provide up to {MAX_LOOP_ITEMS} text input values.")
-        tracer = SafePythonTracer(inputs)
+        tracer = SafePythonTracer(inputs, source)
         tracer.run_block(tree.body)
         return {"events": tracer.events, "output": tracer.output, "error": None}
     except SyntaxError as exc:
